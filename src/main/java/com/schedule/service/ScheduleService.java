@@ -25,8 +25,13 @@ public class ScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public List<GetScheduleResponse> getAll() {
-        List<Schedule> schedules = scheduleRepository.findAll();
+    public List<GetScheduleResponse> getAll(String author) {
+        List<Schedule> schedules;
+        if (author == null || author.isBlank()) {
+            schedules = scheduleRepository.findAll();
+        } else {
+            schedules = scheduleRepository.findByAuthor(author);
+        }
         List<GetScheduleResponse> dtos = new ArrayList<>();
         for (Schedule schedule : schedules) {
             GetScheduleResponse getScheduleResponse = new GetScheduleResponse(
@@ -36,6 +41,7 @@ public class ScheduleService {
                     schedule.getAuthor(),
                     schedule.getCreatedAt(),
                     schedule.getModifiedAt()
+
             );
             dtos.add(getScheduleResponse);
         }
@@ -62,12 +68,13 @@ public class ScheduleService {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("존재하지 않는 일정입니다.")
         );
+
         schedule.update(request.getTitle(), request.getAuthor());
         return new UpdateScheduleResponse(schedule.getId(), schedule.getTitle(), schedule.getContent(), schedule.getAuthor(), schedule.getCreatedAt(), schedule.getModifiedAt());
     }
 
     @Transactional
-    public void delete(Long id) {
+    public void delete(Long id, DeleteScheduleRequest request) {
         boolean existence = scheduleRepository.existsById(id);
         if (!existence) {throw new IllegalStateException("존재하지 않는 유저입니다");}
         scheduleRepository.deleteById(id);

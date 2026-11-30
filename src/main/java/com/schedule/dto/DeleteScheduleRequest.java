@@ -6,4 +6,3 @@ import lombok.Getter;
 public class DeleteScheduleRequest {
     private String password;
 }
-정

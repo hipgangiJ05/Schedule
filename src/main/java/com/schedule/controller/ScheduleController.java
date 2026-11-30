@@ -19,9 +19,9 @@ public class ScheduleController {
         return scheduleService.save(request);
     }
 
-    @GetMapping("/schedule?author={author}")
+    @GetMapping("/schedule")
     public List<GetScheduleResponse> getAll(@RequestParam(required = false) String author){
-        return scheduleService.getAll();
+        return scheduleService.getAll(author);
     }
 
     @GetMapping("/schedule/{id}")
@@ -36,7 +36,7 @@ public class ScheduleController {
 
     @DeleteMapping("/schedule/{id}")
     public void delete(@PathVariable Long id, @RequestBody DeleteScheduleRequest request){
-        scheduleService.delete(id);
+        scheduleService.delete(id, request);
     }
 
 }
