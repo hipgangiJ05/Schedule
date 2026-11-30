@@ -69,8 +69,8 @@ public class ScheduleService {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("존재하지 않는 일정입니다.")
         );
-        if (!schedule.equals(request.getPassword())) {
-            System.out.println("비밀번호가 다릅니다.");
+        if (!schedule.getPassword().equals(request.getPassword())) {
+            throw new IllegalStateException("비밀번호가 다릅니다.");
         } else {
             schedule.update(request.getTitle(), request.getAuthor());
         }
