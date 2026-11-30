@@ -11,6 +11,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 @RequiredArgsConstructor
@@ -68,16 +69,23 @@ public class ScheduleService {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("존재하지 않는 일정입니다.")
         );
-
-        schedule.update(request.getTitle(), request.getAuthor());
+        if (!schedule.equals(request.getPassword())) {
+            System.out.println("비밀번호가 다릅니다.");
+        } else {
+            schedule.update(request.getTitle(), request.getAuthor());
+        }
         return new UpdateScheduleResponse(schedule.getId(), schedule.getTitle(), schedule.getContent(), schedule.getAuthor(), schedule.getCreatedAt(), schedule.getModifiedAt());
     }
 
     @Transactional
     public void delete(Long id, DeleteScheduleRequest request) {
-        boolean existence = scheduleRepository.existsById(id);
-        if (!existence) {throw new IllegalStateException("존재하지 않는 유저입니다");}
-        scheduleRepository.deleteById(id);
-
+        Schedule schedule = scheduleRepository.findById(id).orElseThrow(
+                () -> new IllegalStateException("존재하지 않는 일정입니다.")
+        );
+        if (!schedule.getPassword().equals(request.getPassword())) {
+            throw new IllegalStateException("비밀번호가 다릅니다.");
+        } else {
+            scheduleRepository.deleteById(id);
+        }
     }
 }
