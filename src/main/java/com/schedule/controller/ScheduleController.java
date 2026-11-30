@@ -20,12 +20,12 @@ public class ScheduleController {
     }
 
     @GetMapping("/schedule")
-    public List<GetScheduleResponse> getAll(@RequestParam(required = false) String author){
+    public List<GetScheduleResponse> findAll(@RequestParam(required = false) String author){
         return scheduleService.getAll(author);
     }
 
     @GetMapping("/schedule/{id}")
-    public GetScheduleResponse getOne(@PathVariable Long id){
+    public GetScheduleResponse findOne(@PathVariable Long id){
         return scheduleService.getOne(id);
     }
 

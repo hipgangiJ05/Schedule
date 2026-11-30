@@ -5,6 +5,7 @@ import com.schedule.entity.Schedule;
 import com.schedule.repository.ScheduleRepository;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -26,12 +27,13 @@ public class ScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public List<GetScheduleResponse> getAll(String author) {
+    public List<GetScheduleResponse> findAll(String author) {
+        Sort sort = Sort.by(Sort.Direction.DESC, "modifiedAt");
         List<Schedule> schedules;
         if (author == null || author.isBlank()) {
-            schedules = scheduleRepository.findAll();
+            schedules = scheduleRepository.findAll(sort);
         } else {
-            schedules = scheduleRepository.findByAuthor(author);
+            schedules = scheduleRepository.findByAuthor(author, sort);
         }
         List<GetScheduleResponse> dtos = new ArrayList<>();
         for (Schedule schedule : schedules) {
@@ -50,7 +52,7 @@ public class ScheduleService {
     }
 
     @Transactional(readOnly = true)
-    public GetScheduleResponse getOne(Long id) {
+    public GetScheduleResponse findOne(Long id) {
         Schedule schedule = scheduleRepository.findById(id).orElseThrow(
                 () -> new IllegalStateException("존재하지 않는 일정입니다.")
         );
@@ -74,6 +76,7 @@ public class ScheduleService {
         } else {
             schedule.update(request.getTitle(), request.getAuthor());
         }
+        scheduleRepository.flush();
         return new UpdateScheduleResponse(schedule.getId(), schedule.getTitle(), schedule.getContent(), schedule.getAuthor(), schedule.getCreatedAt(), schedule.getModifiedAt());
     }
 
